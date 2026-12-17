@@ -30,19 +30,43 @@ export const OrderTracker: React.FC<OrderTrackerProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>(initialOrderNumber);
   const [activeOrder, setActiveOrder] = useState<OrderRecord>(SAMPLE_ORDERS[0]);
   const [searchError, setSearchError] = useState<string>('');
+  const [isSearching, setIsSearching] = useState<boolean>(false);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    const query = searchQuery.trim().toUpperCase();
-    const found = SAMPLE_ORDERS.find(
-      (o) => o.orderNumber.toUpperCase() === query || o.email.toLowerCase() === searchQuery.toLowerCase()
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setSearchError('Please enter an order number (e.g. MM-84920) or email address.');
+      return;
+    }
+
+    const query = trimmed.toUpperCase();
+    const localMatch = SAMPLE_ORDERS.find(
+      (o) => o.orderNumber.toUpperCase() === query || o.email.toLowerCase() === trimmed.toLowerCase()
     );
 
-    if (found) {
-      setActiveOrder(found);
+    if (localMatch) {
+      setActiveOrder(localMatch);
       setSearchError('');
-    } else {
-      setSearchError(`No order found matching "${searchQuery}". Try sample orders: MM-84920 or MM-91044.`);
+      return;
+    }
+
+    setIsSearching(true);
+    setSearchError('');
+    try {
+      const res = await fetch(`/api/orders?q=${encodeURIComponent(trimmed)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.order) {
+          setActiveOrder(data.order);
+          return;
+        }
+      }
+      setSearchError(`No order found matching "${trimmed}". Try sample orders: MM-84920 or MM-91044.`);
+    } catch {
+      setSearchError(`No order found matching "${trimmed}". Try sample orders: MM-84920 or MM-91044.`);
+    } finally {
+      setIsSearching(false);
     }
   };
 
@@ -96,14 +120,15 @@ export const OrderTracker: React.FC<OrderTrackerProps> = ({
           </div>
           <button
             type="submit"
-            className="px-6 py-3 rounded-full bg-[#111111] hover:bg-black text-white font-brand font-bold text-xs tracking-wide shadow-md transition-all cursor-pointer whitespace-nowrap"
+            disabled={isSearching}
+            className="px-6 py-3 rounded-full bg-[#111111] hover:bg-black disabled:opacity-60 text-white font-brand font-bold text-xs tracking-wide shadow-md transition-all cursor-pointer whitespace-nowrap"
           >
-            Track Commission
+            {isSearching ? 'Searching...' : 'Track Commission'}
           </button>
         </form>
 
         {searchError && (
-          <p className="text-xs text-red-600 mt-3 font-medium">
+          <p role="alert" className="text-xs text-red-600 mt-3 font-medium">
             {searchError}
           </p>
         )}

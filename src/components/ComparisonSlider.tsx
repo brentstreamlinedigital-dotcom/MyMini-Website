@@ -13,13 +13,13 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const product = {
-    title: 'Audi R8 V10 Performance',
-    description: 'Kemora Gray metallic recreation captured down to the aerodynamic side-blades, forged multi-spoke rims, drilled disc brakes, and race-honed rear spoiler.',
+    title: 'BMW M2 Competition',
+    description: 'Isle of Man Green metallic recreation captured down to the gloss-black kidney grille, carbon mirror caps, forged Y-spoke wheels, and sculpted front splitter.',
     scale: '1:18 Scale Replica',
     finish: 'Artisan Precision Finish',
     turnaroundTime: '12 days',
-    originalPhotoUrl: '/assets/showcase/audi-r8-original.jpg',
-    miniaturePhotoUrl: '/assets/showcase/audi-r8-miniature.jpg',
+    originalPhotoUrl: '/assets/showcase/bmw-m2-original.jpg',
+    miniaturePhotoUrl: '/assets/showcase/bmw-m2-miniature.jpg',
   };
 
   const handleMove = useCallback((clientX: number) => {

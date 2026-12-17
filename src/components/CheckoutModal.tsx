@@ -50,26 +50,43 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const subtotal = items.reduce((acc, item) => acc + item.price, 0);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const orderNum = `MM-${Math.floor(10000 + Math.random() * 90000)}`;
-      setGeneratedOrderNumber(orderNum);
-      setIsSubmitting(false);
-      setOrderComplete(true);
+    const orderNum = `MM-${Math.floor(10000 + Math.random() * 90000)}`;
+    const primaryItem = items[0];
 
-      // Trigger celebratory confetti
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#FF6801', '#111111', '#FFFFFF', '#D4AF37'],
+    try {
+      await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderNumber: orderNum,
+          customerName: formData.fullName,
+          email: formData.email,
+          itemTitle: primaryItem?.title || 'Custom MyMini Commission',
+          size: primaryItem?.size || 'Standard',
+          material: primaryItem?.material || 'Matte Resin',
+        }),
       });
+    } catch {
+      // Non-blocking: order still completes in UI if offline/local dev
+    }
 
-      onOrderSuccess(orderNum);
-    }, 1200);
+    setGeneratedOrderNumber(orderNum);
+    setIsSubmitting(false);
+    setOrderComplete(true);
+
+    // Trigger celebratory confetti
+    confetti({
+      particleCount: 80,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ['#FF6801', '#111111', '#FFFFFF', '#D4AF37'],
+    });
+
+    onOrderSuccess(orderNum);
   };
 
   return (

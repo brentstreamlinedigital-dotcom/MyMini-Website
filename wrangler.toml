@@ -5,3 +5,7 @@ compatibility_date = "2026-10-28"
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+
+[[kv_namespaces]]
+binding = "ORDERS_KV"
+id = "0b808c3f903346ef81f5d1d71d24b0df"
