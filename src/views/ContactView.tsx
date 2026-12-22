@@ -3,6 +3,8 @@ import { Mail, Phone, MapPin, Send, CheckCircle2, Sparkles, ShieldCheck } from '
 
 export const ContactView: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -12,20 +14,38 @@ export const ContactView: React.FC = () => {
     description: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsSubmitting(true);
+    setSubmitError('');
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Failed to send inquiry');
+      }
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <div className="pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto select-none">
-      <div className="max-w-2xl mb-12 space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6801]/10 text-[#FF6801] text-xs font-bold uppercase tracking-wider font-brand">
-          <Sparkles className="w-3.5 h-3.5" />
-          Bespoke Concierge & Studio Quotes
+    <div className="pt-28 pb-20 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto">
+      <div className="max-w-3xl mb-12 space-y-3">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#E9E8E4] bg-white text-[#1A1A1A] shadow-xs">
+          <span className="w-2 h-2 rounded-full bg-[#FF6801]"></span>
+          <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">We’d Love to Help</span>
         </div>
         <h1 className="text-4xl sm:text-5xl font-bold font-brand tracking-tight text-[#111111]">
-          Request a Custom Commission
+          Request a Custom Miniature
         </h1>
         <p className="text-base text-neutral-600 font-body">
           Have an architectural development, complex multi-part mechanical assembly, historical museum replica, or corporate fleet of miniatures in mind? Speak directly with our lead artisans.
@@ -37,10 +57,10 @@ export const ContactView: React.FC = () => {
         <div className="lg:col-span-5 space-y-6">
           <div className="bg-[#111111] text-white p-8 rounded-3xl shadow-xl space-y-6">
             <h3 className="font-brand font-bold text-2xl text-white">
-              MYMINI Atelier
+              MyMini Studio
             </h3>
             <p className="text-xs text-neutral-400 font-body leading-relaxed">
-              We operate private 3D modeling studios and precision manufacturing cleanrooms dedicated to one-of-a-kind physical recreations.
+              We’re a small team of 3D artists and makers dedicated to turning your favorite photos into keepsakes you can hold.
             </p>
 
             <div className="space-y-4 pt-4 border-t border-white/10 text-xs">
@@ -50,17 +70,9 @@ export const ContactView: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-neutral-400 block text-[10px] uppercase font-bold">Studio Direct</span>
-                  <span className="font-bold text-white">concierge@myminis.com</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-white/10 text-[#FF6801] flex items-center justify-center shrink-0">
-                  <Phone className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="text-neutral-400 block text-[10px] uppercase font-bold">Concierge Hotline</span>
-                  <span className="font-bold text-white">+1 (800) 849-MINI (6464)</span>
+                  <a href="mailto:support@myminico.com" className="font-bold text-white hover:text-[#FF6801] transition-colors">
+                    support@myminico.com
+                  </a>
                 </div>
               </div>
 
@@ -95,7 +107,7 @@ export const ContactView: React.FC = () => {
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h3 className="font-brand font-bold text-2xl text-[#111111]">
-                Commission Brief Received
+                Custom Miniature Request Received
               </h3>
               <p className="text-xs sm:text-sm text-neutral-600 max-w-sm mx-auto font-body">
                 Our creative director will review your project parameters and respond within 24 hours with an initial feasibility assessment and timeline estimate.
@@ -111,7 +123,7 @@ export const ContactView: React.FC = () => {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <h3 className="font-brand font-bold text-xl text-[#111111] mb-2">
-                Commission Consultation
+                Custom Miniature Inquiry
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -191,7 +203,7 @@ export const ContactView: React.FC = () => {
                   className="w-full py-3.5 rounded-full bg-[#FF6801] hover:bg-[#e05b00] text-white font-brand font-bold text-xs tracking-wide shadow-md orange-glow flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Submit Bespoke Commission Inquiry</span>
+                  <span>Send Custom Miniature Request</span>
                 </button>
               </div>
             </form>

@@ -68,6 +68,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           itemTitle: primaryItem?.title || 'Custom MyMini Commission',
           size: primaryItem?.size || 'Standard',
           material: primaryItem?.material || 'Matte Resin',
+          total: subtotal,
         }),
       });
     } catch {
@@ -90,7 +91,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 select-none">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6">
       <div className="relative w-full max-w-2xl bg-[#F7F6F2] rounded-3xl shadow-2xl border border-neutral-200 overflow-hidden my-8 animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="p-6 bg-[#111111] text-white flex items-center justify-between">
@@ -267,35 +268,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
             </div>
 
-            {/* Payment Method */}
+            {/* Order & Payment Notice */}
             <div className="space-y-3">
               <h4 className="font-brand font-bold text-sm text-[#111111] uppercase tracking-wider">
-                2. Secure Payment
+                2. Order & Payment
               </h4>
-              <div className="bg-white p-4 rounded-2xl border border-neutral-200 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-neutral-100">
-                  <span className="text-xs font-bold text-neutral-800 flex items-center gap-2">
-                    <CreditCard className="w-4 h-4 text-[#FF6801]" /> Credit / Debit Card
-                  </span>
-                  <div className="flex items-center gap-1 text-[10px] text-neutral-400">
-                    <span>Visa</span> • <span>Mastercard</span> • <span>Amex</span> • <span>Apple Pay</span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  <input
-                    type="text"
-                    value={formData.cardNumber}
-                    readOnly
-                    className="col-span-2 px-3 py-2 rounded-xl border border-neutral-200 text-xs bg-neutral-50 font-mono text-neutral-700"
-                  />
-                  <input
-                    type="text"
-                    value={formData.cardExp}
-                    readOnly
-                    className="px-3 py-2 rounded-xl border border-neutral-200 text-xs bg-neutral-50 font-mono text-neutral-700 text-center"
-                  />
-                </div>
+              <div className="bg-white p-4 rounded-2xl border border-neutral-200 text-xs text-neutral-600 leading-relaxed">
+                <span className="font-bold text-[#111111] block mb-1">No payment is charged right now.</span>
+                Once you submit your order, our team will review your details, prepare your 3D digital proof, and email you a secure payment link from <span className="font-medium text-[#111111]">support@myminico.com</span>.
               </div>
             </div>
 
@@ -307,10 +287,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 className="w-full py-4 rounded-full bg-[#FF6801] hover:bg-[#e05b00] text-white font-brand font-bold text-base shadow-lg orange-glow flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
-                  <span>Securing Commission Atelier...</span>
+                  <span>Submitting Order...</span>
                 ) : (
                   <>
-                    <span>Confirm Commission • ${subtotal} USD</span>
+                    <span>Submit Order Request • ${subtotal} USD</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}

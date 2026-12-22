@@ -37,7 +37,7 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 select-none">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6">
       <div className="relative w-full max-w-5xl bg-[#F7F6F2] rounded-3xl shadow-2xl border border-neutral-300 overflow-hidden my-8 animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="p-6 bg-[#111111] text-white flex items-center justify-between border-b border-white/10">
@@ -76,14 +76,15 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
-              className="relative w-full aspect-16/9 rounded-2xl overflow-hidden shadow-lg border border-neutral-300 cursor-ew-resize select-none"
+              className="relative w-full aspect-16/9 rounded-2xl overflow-hidden shadow-lg border border-neutral-300 cursor-ew-resize select-none touch-none"
             >
               {/* Finished miniature */}
               <div className="absolute inset-0">
                 <img
                   src={item.miniaturePhotoUrl}
                   alt="Finished Miniature"
-                  className="w-full h-full object-cover"
+                  draggable={false}
+                  className="w-full h-full object-cover pointer-events-none"
                 />
                 <div className="absolute top-4 right-4 bg-[#FF6801] text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow">
                   Finished MyMini
@@ -99,7 +100,8 @@ export const GalleryDetailModal: React.FC<GalleryDetailModalProps> = ({
                   <img
                     src={item.originalPhotoUrl}
                     alt="Original Photo"
-                    className="w-full h-full object-cover"
+                    draggable={false}
+                    className="w-full h-full object-cover pointer-events-none"
                   />
                   <div className="absolute top-4 left-4 bg-black/80 text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider border border-white/20">
                     Original Photo

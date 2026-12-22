@@ -16,6 +16,13 @@ import {
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import { ComparisonSlider } from '../components/ComparisonSlider';
+import { Reveal } from '../components/Reveal';
+import { TypewriterWord } from '../components/TypewriterWord';
+import {
+  MaskedTextReveal,
+  StaggeredText,
+  HighlightText,
+} from '../components/typography/MotionPrimitives';
 import { CategoryShowcase } from '../components/CategoryShowcase';
 import { Configurator } from '../components/Configurator';
 import { TESTIMONIALS, SIZE_OPTIONS, FINISH_OPTIONS } from '../data/mockData';
@@ -43,24 +50,28 @@ export const HomeView: React.FC<HomeViewProps> = ({
   };
 
   return (
-    <div className="w-full select-none overflow-x-hidden">
+    <div className="w-full overflow-x-hidden">
       {/* ==================================================
           1. HERO SECTION
           ================================================== */}
-      <section className="relative min-h-[90vh] flex flex-col justify-between pt-28 sm:pt-32 pb-12 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto">
+      <section className="relative min-h-screen flex flex-col justify-center gap-12 lg:gap-16 pt-24 sm:pt-28 pb-10 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left Column: Bold Typography & Brand Thesis */}
           <div className="lg:col-span-6 space-y-6 z-10">
             {/* Worldwide Shipping Pill Badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#E9E8E4] bg-white text-[#1A1A1A] shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-[#FF6801] animate-pulse"></span>
+              <span className="w-2 h-2 rounded-full bg-[#FF6801]"></span>
               <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">Now Shipping Worldwide</span>
             </div>
 
             {/* Massive Headline: "Your world. Miniaturized." */}
             <h1 className="text-5xl sm:text-6xl lg:text-7xl xl:text-[82px] font-bold font-jellee tracking-tight text-[#1A1A1A] leading-[0.92]">
-              Your world.<br />
-              <span className="text-[#FF6801]">Miniaturized.</span>
+              <span className="sr-only">Your World. Miniaturized.</span>
+              <span aria-hidden="true">
+                Your <TypewriterWord />
+                <br />
+                <span className="text-[#1A1A1A]">Miniaturized.</span>
+              </span>
             </h1>
 
             {/* Supporting Copy */}
@@ -79,7 +90,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </a>
 
               <div className="flex flex-col">
-                <span className="text-sm font-bold text-[#1A1A1A]">Starting at $149</span>
+                <span className="text-sm font-bold text-[#1A1A1A]">Starting at $90</span>
                 <span className="text-xs opacity-50 font-semibold uppercase tracking-tighter text-[#1A1A1A]">Includes Global Shipping</span>
               </div>
             </div>
@@ -142,24 +153,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#FF6801]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-[#FF6801] text-xs font-bold uppercase tracking-wider font-brand">
-            <Sparkles className="w-3.5 h-3.5" />
-            The Sentimental Imperative
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#E9E8E4] bg-white text-[#1A1A1A] shadow-xs">
+            <span className="w-2 h-2 rounded-full bg-[#FF6801]"></span>
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">Made With Heart</span>
           </div>
 
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-brand tracking-tight max-w-3xl mx-auto leading-tight">
-            Some things deserve to be kept.
+            <StaggeredText text="Some things deserve to be" />{' '}
+            <HighlightText underline delay={0.35}>kept.</HighlightText>
           </h2>
 
           <div className="text-lg sm:text-xl text-neutral-300 font-body max-w-2xl mx-auto space-y-4 leading-relaxed">
             <p>
-              Maybe it’s the car you’ve spent years building in the garage.
+              Maybe it’s <HighlightText>the car</HighlightText> you’ve spent years building in the garage.
             </p>
             <p>
-              The home where you grew up, filled with childhood laughter.
+              The home where you grew up, filled with <HighlightText>childhood laughter</HighlightText>.
             </p>
             <p>
-              Your first motorcycle. Your family business storefront. Your dog resting quietly at your feet.
+              <HighlightText>Your first motorcycle</HighlightText>. <HighlightText>Your family business</HighlightText> storefront. <HighlightText>Your dog</HighlightText> resting quietly at your feet.
             </p>
             <p className="text-white font-bold text-xl sm:text-2xl pt-2 font-brand">
               We turn those things into something you can hold.
@@ -171,7 +183,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               href="#create"
               className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#FF6801] hover:bg-[#e05b00] text-white font-brand font-bold text-sm tracking-wide shadow-lg orange-glow hover:scale-105 transition-transform"
             >
-              <span>Begin Your Keepsake</span>
+              <span>Make Your Mini</span>
               <ArrowRight className="w-4 h-4" />
             </a>
           </div>
@@ -182,14 +194,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
           3. CATEGORIES: "Almost anything."
           ================================================== */}
       <div id="categories">
-        <CategoryShowcase onSelectCategory={handleCategorySelectFromShowcase} />
+        <Reveal>
+          <CategoryShowcase onSelectCategory={handleCategorySelectFromShowcase} />
+        </Reveal>
       </div>
 
       {/* ==================================================
           4. SIGNATURE COMPARISON SLIDER (ORIGINAL -> MYMINI)
           ================================================== */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#E9E8E4]/40 border-y border-[#E9E8E4]">
-        <ComparisonSlider />
+        <Reveal>
+          <ComparisonSlider />
+        </Reveal>
       </section>
 
       {/* ==================================================
@@ -271,12 +287,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <p className="text-xs opacity-60 font-medium leading-relaxed text-[#1A1A1A]">
                     {phase.description}
                   </p>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-[#E9E8E4]">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF6801] font-brand">
-                    {phase.detail}
-                  </span>
                 </div>
               </div>
             );
@@ -367,64 +377,40 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* ==================================================
-          8. TESTIMONIALS & SOCIAL PROOF
+          8. COLLECTOR STORIES (FIRST REVIEW INVITE)
           ================================================== */}
       <section className="py-24 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-16">
+        <div className="text-center max-w-2xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#E9E8E4] bg-white text-[#1A1A1A] mb-3 shadow-xs">
             <span className="w-2 h-2 rounded-full bg-[#FF6801]"></span>
-            <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">Collector Sentiments</span>
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">Collector Stories</span>
           </div>
           <h2 className="text-4xl sm:text-5xl font-bold font-jellee tracking-tight text-[#1A1A1A]">
-            Loved by collectors worldwide.
+            Be the first to share your story.
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {TESTIMONIALS.map((t) => (
-            <div
-              key={t.id}
-              className="bg-white p-8 rounded-3xl border border-[#E9E8E4] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow"
+        <div className="max-w-2xl mx-auto bg-white p-8 sm:p-10 rounded-3xl border border-[#E9E8E4] shadow-xs text-center space-y-5">
+          <div className="flex justify-center gap-1 text-[#FF6801]">
+            {[...Array(5)].map((_, i) => (
+              <Star key={i} className="w-5 h-5 fill-current opacity-30" />
+            ))}
+          </div>
+          <p className="text-sm sm:text-base text-[#1A1A1A] opacity-80 font-body leading-relaxed">
+            We’re just opening our doors to the world. Every MyMini starts with a photo that means something to you—and we’d love for yours to be the very first story featured right here.
+          </p>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('create')}
+              className="px-7 py-3.5 rounded-full bg-[#FF6801] hover:bg-[#e05b00] text-white font-jellee font-bold text-sm shadow-md orange-glow inline-flex items-center gap-2 transition-all cursor-pointer"
             >
-              <div className="space-y-4">
-                <div className="flex text-[#FF6801]">
-                  {[...Array(t.rating)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-current" />
-                  ))}
-                </div>
-                <p className="text-xs sm:text-sm text-[#1A1A1A] opacity-80 font-body italic leading-relaxed">
-                  "{t.quote}"
-                </p>
-              </div>
-
-              <div className="mt-8 pt-4 border-t border-[#E9E8E4] flex items-center gap-3">
-                <img
-                  src={t.photoUrl}
-                  alt={t.customerName}
-                  className="w-10 h-10 rounded-full object-cover border border-[#E9E8E4]"
-                />
-                <div>
-                  <h4 className="font-jellee font-bold text-sm text-[#1A1A1A]">
-                    {t.customerName}
-                  </h4>
-                  <span className="text-[11px] text-[#1A1A1A] opacity-60 block">
-                    {t.location} • <strong className="text-[#FF6801] font-semibold">{t.miniatureType}</strong>
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
+              <span>Make Your Mini</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </section>
-
-      {/* Decorative vertical scroll indicator from Professional Polish theme */}
-      <div className="hidden 2xl:flex fixed right-8 top-1/2 -translate-y-1/2 flex-col gap-6 opacity-20 pointer-events-none z-30">
-        <div className="h-24 w-[1px] bg-[#1A1A1A] mx-auto"></div>
-        <div className="rotate-90 origin-center text-[10px] font-bold uppercase tracking-[0.3em] whitespace-nowrap text-[#1A1A1A]">
-          Scroll to Experience
-        </div>
-        <div className="h-24 w-[1px] bg-[#1A1A1A] mx-auto"></div>
-      </div>
     </div>
   );
 };

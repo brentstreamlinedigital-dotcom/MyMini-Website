@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShoppingBag, Menu, X, Sparkles, Clock, ArrowUpRight } from 'lucide-react';
+import { ShoppingBag, Menu, X, Sparkles, Clock, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { Logo } from './Logo';
 
 interface NavigationProps {
@@ -17,6 +17,7 @@ export const Navigation: React.FC<NavigationProps> = ({
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -31,8 +32,8 @@ export const Navigation: React.FC<NavigationProps> = ({
     { id: 'how-it-works', label: 'How It Works' },
     { id: 'gallery', label: 'Gallery' },
     { id: 'pricing', label: 'Pricing & Scales' },
-    { id: 'faq', label: 'FAQ' },
-    { id: 'orders', label: 'Track Order' },
+    { id: 'partners', label: 'Partners' },
+    { id: 'blog', label: 'News' },
   ];
 
   const handleLinkClick = (id: string) => {
@@ -83,12 +84,80 @@ export const Navigation: React.FC<NavigationProps> = ({
               </button>
             );
           })}
+
+          {/* Support Dropdown */}
+          <div
+            className="relative"
+            onMouseEnter={() => setSupportOpen(true)}
+            onMouseLeave={() => setSupportOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setSupportOpen((o) => !o)}
+              className={`inline-flex items-center gap-1 transition-colors cursor-pointer uppercase ${
+                ['support', 'faq', 'orders', 'contact'].includes(currentView)
+                  ? 'text-[#FF6801]'
+                  : 'text-[#1A1A1A]/70 hover:text-[#1A1A1A]'
+              }`}
+            >
+              <span>Support</span>
+              <ChevronDown className="w-3.5 h-3.5" />
+            </button>
+
+            {supportOpen && (
+              <div className="absolute left-0 top-full pt-2 w-52 z-50">
+                <div className="bg-white rounded-2xl border border-[#E9E8E4] shadow-xl p-2 flex flex-col gap-0.5 text-xs normal-case tracking-normal font-medium">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSupportOpen(false);
+                      handleLinkClick('support');
+                    }}
+                    className="text-left px-3 py-2 rounded-xl hover:bg-[#F7F6F2] text-[#1A1A1A] cursor-pointer"
+                  >
+                    Support Center
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSupportOpen(false);
+                      handleLinkClick('orders');
+                    }}
+                    className="text-left px-3 py-2 rounded-xl hover:bg-[#F7F6F2] text-[#1A1A1A] cursor-pointer"
+                  >
+                    Track Order
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSupportOpen(false);
+                      handleLinkClick('faq');
+                    }}
+                    className="text-left px-3 py-2 rounded-xl hover:bg-[#F7F6F2] text-[#1A1A1A] cursor-pointer"
+                  >
+                    FAQ
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSupportOpen(false);
+                      handleLinkClick('contact');
+                    }}
+                    className="text-left px-3 py-2 rounded-xl hover:bg-[#F7F6F2] text-[#1A1A1A] cursor-pointer"
+                  >
+                    Custom Miniature Request
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </nav>
 
         {/* Right: Cart & Primary CTA */}
         <div className="flex items-center gap-3 sm:gap-4">
           {/* Cart Trigger */}
           <button
+            id="nav-cart-button"
             type="button"
             onClick={onOpenCart}
             className="relative p-2.5 sm:p-3 rounded-full bg-white hover:bg-neutral-50 text-[#1A1A1A] border border-[#E9E8E4] shadow-xs transition-all cursor-pointer group"
@@ -108,7 +177,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             onClick={() => handleLinkClick('create')}
             className="hidden sm:inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#FF6801] hover:bg-[#e05b00] text-white font-jellee font-semibold text-sm tracking-tight shadow-md orange-glow hover:scale-105 transition-transform active:scale-98 cursor-pointer"
           >
-            <span>Create My Mini</span>
+            <span>Make Your Mini</span>
             <Sparkles className="w-3.5 h-3.5" />
           </button>
 
@@ -149,7 +218,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                 onClick={() => handleLinkClick('create')}
                 className="w-full py-3.5 rounded-full bg-[#FF6801] text-white font-jellee font-semibold text-sm text-center shadow-md flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform"
               >
-                <span>Create My Mini</span>
+                <span>Make Your Mini</span>
                 <Sparkles className="w-4 h-4" />
               </button>
             </div>

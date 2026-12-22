@@ -7,15 +7,70 @@ import { HowItWorksView } from './views/HowItWorksView';
 import { PricingView } from './views/PricingView';
 import { FaqView } from './views/FaqView';
 import { ContactView } from './views/ContactView';
+import { AdminView } from './views/AdminView';
+import { Configurator } from './components/Configurator';
+import { PartnersView } from './views/PartnersView';
+import { BlogView } from './views/BlogView';
+import { SupportHubView } from './views/SupportHubView';
+import { ExitIntentModal } from './components/ExitIntentModal';
+import { PreLaunchModal } from './components/PreLaunchModal';
+import { LoadingScreen } from './components/LoadingScreen';
+import { PromoBanner } from './components/PromoBanner';
 import { OrderTracker } from './components/OrderTracker';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { CartItem, CategoryType, SizeTier } from './types';
 import { SAMPLE_CART_ITEMS } from './data/mockData';
 
+const VIEW_PATHS: Record<string, string> = {
+  home: '/',
+  'how-it-works': '/how-it-works',
+  gallery: '/gallery',
+  pricing: '/pricing',
+  faq: '/faq',
+  orders: '/track-order',
+  partners: '/partners',
+  blog: '/news',
+  support: '/support',
+  contact: '/custom-request',
+  create: '/create',
+  admin: '/admin',
+};
+
+function viewFromPath(pathname: string): string {
+  if (pathname.startsWith('/news')) return 'blog';
+  const found = Object.entries(VIEW_PATHS).find(([, path]) => path === pathname);
+  return found ? found[0] : 'home';
+}
+
 export default function App() {
-  const [currentView, setCurrentView] = useState<string>('home');
-  const [cartItems, setCartItems] = useState<CartItem[]>(SAMPLE_CART_ITEMS);
+  const [currentView, setCurrentView] = useState<string>(() => viewFromPath(window.location.pathname));
+
+  const navigateTo = (view: string) => {
+    setCurrentView(view);
+    const targetPath = VIEW_PATHS[view] || '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  React.useEffect(() => {
+    const onPopState = () => setCurrentView(viewFromPath(window.location.pathname));
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  React.useEffect(() => {
+    if (window.location.pathname !== '/admin') {
+      fetch('/api/analytics/event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: 'page_view' }),
+      }).catch(() => {});
+    }
+  }, []);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
   const [activeTrackingNumber, setActiveTrackingNumber] = useState<string>('MM-84920');
@@ -49,35 +104,29 @@ export default function App() {
     showToast(`Commission #${orderNumber} successfully booked!`);
   };
 
-  const handleSelectSizeFromPricing = (size: SizeTier) => {
-    setCurrentView('home');
-    setTimeout(() => {
-      const configEl = document.getElementById('create');
-      if (configEl) {
-        configEl.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 100);
+  const handleSelectSizeFromPricing = (_size: SizeTier) => {
+    setCurrentView('create');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleConfigureCategory = (category: CategoryType) => {
-    setCurrentView('home');
-    setTimeout(() => {
-      const configEl = document.getElementById('create');
-      if (configEl) {
-        configEl.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 100);
+  const handleStartCreate = () => {
+    setCurrentView('create');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleConfigureCategory = (_category: CategoryType) => {
+    setCurrentView('create');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-[#111111] selection:bg-[#FF6801] selection:text-white font-body relative">
+      <PromoBanner onApplyAndStart={handleStartCreate} />
+      <LoadingScreen />
       {/* Sticky Navigation Header */}
       <Navigation
         currentView={currentView}
-        onNavigate={(view) => {
-          setCurrentView(view);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onNavigate={navigateTo}
         cartCount={cartItems.length}
         onOpenCart={() => setIsCartOpen(true)}
       />
@@ -135,15 +184,23 @@ export default function App() {
         )}
 
         {currentView === 'contact' && <ContactView />}
+        {currentView === 'partners' && <PartnersView />}
+        {currentView === 'blog' && <BlogView onStartCreate={handleStartCreate} />}
+        {currentView === 'support' && <SupportHubView onNavigate={navigateTo} />}
+        {currentView === 'admin' && <AdminView />}
+        {currentView === 'create' && (
+          <div className="pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+            <Configurator onAddToCart={handleAddToCart} />
+          </div>
+        )}
       </main>
 
       {/* Footer */}
       <Footer
-        onNavigate={(view) => {
-          setCurrentView(view);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onNavigate={navigateTo}
       />
+      <PreLaunchModal onStartNow={handleStartCreate} />
+      <ExitIntentModal />
 
       {/* Sliding Cart Drawer */}
       <CartDrawer

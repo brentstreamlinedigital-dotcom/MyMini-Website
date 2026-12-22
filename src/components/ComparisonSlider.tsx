@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { Sparkles, Camera, ArrowLeftRight, CheckCircle2 } from 'lucide-react';
+import { StaggeredText } from './typography/MotionPrimitives';
 
 interface ComparisonSliderProps {
   className?: string;
@@ -13,8 +14,8 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const product = {
-    title: 'BMW M2 Competition',
-    description: 'Isle of Man Green metallic recreation captured down to the gloss-black kidney grille, carbon mirror caps, forged Y-spoke wheels, and sculpted front splitter.',
+    title: 'Dark Green BMW M2',
+    description: 'Deep metallic green coupe captured down to its signature front grille, black multi-spoke wheels, and sleek body lines.',
     scale: '1:18 Scale Replica',
     finish: 'Artisan Precision Finish',
     turnaroundTime: '12 days',
@@ -51,7 +52,9 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
             <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">Signature Fidelity Comparison</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-jellee tracking-tight text-[#1A1A1A]">
-            Original Photograph <span className="text-[#FF6801]">↔</span> Finished MyMini
+            <StaggeredText text="Original Photograph" mode="char" />{' '}
+            <span className="text-[#FF6801]">↔</span>{' '}
+            <StaggeredText text="Finished MyMini" mode="char" delay={0.25} />
           </h2>
           <p className="text-sm sm:text-base text-[#1A1A1A] opacity-70 mt-2 max-w-xl font-body">
             Drag the slider to inspect the translation from actual customer photography to high-density, museum-grade physical miniature.
@@ -60,12 +63,12 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
 
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E9E8E4] text-xs font-bold text-[#1A1A1A] shadow-xs">
           <span className="w-2 h-2 rounded-full bg-[#FF6801]" />
-          <span>Audi R8 V10 Performance</span>
+          <span>{product.title}</span>
         </div>
       </div>
 
       {/* Comparison Canvas Card */}
-      <div className="relative rounded-3xl p-1 bg-gradient-to-br from-[#E9E8E4] to-[#D8D7D3] mini-shadow select-none group">
+      <div className="relative rounded-3xl p-1 bg-gradient-to-br from-[#E9E8E4] to-[#D8D7D3] mini-shadow group">
         <div className="rounded-[22px] overflow-hidden bg-neutral-900 border border-neutral-800">
           <div
             ref={containerRef}
@@ -74,13 +77,13 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
               if (isDragging) handleMove(e.clientX);
             }}
             onPointerUp={handlePointerUp}
-            className="relative w-full aspect-16/10 sm:aspect-16/9 cursor-ew-resize overflow-hidden"
+            className="relative w-full aspect-[4/3] max-h-[560px] cursor-ew-resize overflow-hidden select-none touch-none"
           >
             {/* Base Layer: Finished Miniature */}
             <div className="absolute inset-0 w-full h-full">
               <img
                 src={product.miniaturePhotoUrl}
-                alt="Finished Audi R8 Miniature"
+                alt={`Finished ${product.title} Miniature`}
                 className="w-full h-full object-cover"
                 draggable={false}
               />
@@ -97,13 +100,10 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
 
             {/* Clipped Top Layer: Original Photograph */}
             <div
-              className="absolute inset-0 w-full h-full overflow-hidden"
-              style={{ width: `${sliderPos}%` }}
+              className="absolute inset-0 w-full h-full"
+              style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
             >
-              <div
-                className="absolute inset-0 h-full"
-                style={{ width: containerRef.current ? `${containerRef.current.clientWidth}px` : '100vw' }}
-              >
+              <div className="absolute inset-0 w-full h-full">
                 <img
                   src={product.originalPhotoUrl}
                   alt="Original Customer Photograph"
@@ -117,7 +117,7 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
                 </div>
                 {/* Source label */}
                 <div className="absolute bottom-6 left-6 z-10 bg-black/75 backdrop-blur-md text-white px-4 py-2 rounded-xl text-xs border border-white/10 hidden sm:block">
-                  <span className="font-bold text-neutral-300">Subject:</span> Audi R8 V10 Performance
+                  <span className="font-bold text-neutral-300">Subject:</span> {product.title}
                 </div>
               </div>
             </div>

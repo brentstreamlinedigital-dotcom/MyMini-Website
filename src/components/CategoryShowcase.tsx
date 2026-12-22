@@ -30,13 +30,6 @@ export const CategoryShowcase: React.FC<CategoryShowcaseProps> = ({
           </p>
         </div>
 
-        {/* Live counter tag */}
-        <div className="bg-white px-5 py-3 rounded-2xl border border-[#E9E8E4] shadow-xs flex items-center gap-3">
-          <div className="w-2.5 h-2.5 rounded-full bg-[#FF6801] animate-pulse" />
-          <span className="text-xs font-bold text-[#1A1A1A]">
-            Over 3,420 unique physical creations delivered worldwide
-          </span>
-        </div>
       </div>
 
       {/* Main Interactive Stage: Category List on Left + Massive Visual Preview Stage on Right */}
@@ -70,11 +63,6 @@ export const CategoryShowcase: React.FC<CategoryShowcaseProps> = ({
                   >
                     {cat.title.toUpperCase()}
                   </span>
-                  {isSelected && (
-                    <span className="text-xs font-bold font-body text-[#1A1A1A] opacity-50 bg-[#F7F6F2] px-2.5 py-0.5 rounded-full hidden sm:inline-block border border-[#E9E8E4]">
-                      {cat.count}
-                    </span>
-                  )}
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -117,27 +105,13 @@ export const CategoryShowcase: React.FC<CategoryShowcaseProps> = ({
 
           {/* Interactive Floating Category Details */}
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6801] text-white text-[11px] font-bold uppercase tracking-wider mb-3">
-              <Sparkles className="w-3 h-3" />
-              Category Showcase
-            </div>
-
             <h3 className="text-3xl sm:text-4xl font-bold font-brand mb-2 text-white">
               {activeCategory.title}
             </h3>
 
-            <p className="text-sm sm:text-base text-neutral-200 font-body max-w-md mb-4 leading-relaxed">
+            <p className="text-sm sm:text-base text-neutral-200 font-body max-w-md mb-6 leading-relaxed">
               {activeCategory.tagline}
             </p>
-
-            <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 mb-6 max-w-md">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-[#FF6801]">
-                Master Sculptor Focus:
-              </div>
-              <p className="text-xs text-neutral-100 mt-0.5">
-                {activeCategory.highlight}
-              </p>
-            </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <a

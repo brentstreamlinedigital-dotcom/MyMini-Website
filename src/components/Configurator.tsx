@@ -56,6 +56,37 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
   const [includePlinth, setIncludePlinth] = useState<boolean>(true);
   const [rushProduction, setRushProduction] = useState<boolean>(false);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
+  const [customerDetails, setCustomerDetails] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    address: '',
+    city: '',
+    country: '',
+  });
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState<boolean>(false);
+  const [submittedOrderNumber, setSubmittedOrderNumber] = useState<string>('');
+  const [orderError, setOrderError] = useState<string>('');
+  const [promoInput, setPromoInput] = useState<string>(() => localStorage.getItem('mymini_promo_code') || '');
+  const [appliedPromo, setAppliedPromo] = useState<string>(() =>
+    localStorage.getItem('mymini_promo_code') === 'LAUNCH50' ? 'LAUNCH50' : ''
+  );
+  const [promoError, setPromoError] = useState<string>('');
+  const [flyState, setFlyState] = useState<{
+    fromX: number;
+    fromY: number;
+    toX: number;
+    toY: number;
+    imageUrl: string;
+  } | null>(null);
+  const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
+  const [isGiftOrder, setIsGiftOrder] = useState<boolean>(false);
+  const [leadEmail, setLeadEmail] = useState<string>('');
+  const [leadSaved, setLeadSaved] = useState<boolean>(false);
+  const [bumpDuplicate, setBumpDuplicate] = useState<boolean>(false);
+  const [bumpGiftBox, setBumpGiftBox] = useState<boolean>(false);
+  const [bumpPriority, setBumpPriority] = useState<boolean>(false);
 
   // Price Calculation
   const currentSizeObj = SIZE_OPTIONS.find((s) => s.id === selectedSize) || SIZE_OPTIONS[1];
@@ -93,7 +124,8 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
     setUploadedPhotos((prev) => prev.filter((p) => p.id !== id));
   };
 
-  const handleFinishConfig = () => {
+  const handleFinishConfig = (e?: React.MouseEvent<HTMLButtonElement>) => {
+    if (addedFeedback) return;
     const categoryName = category === 'other' && customCategory ? customCategory : category;
     const item: CartItem = {
       id: `myminis-${Date.now()}`,
@@ -122,10 +154,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
           <div className="p-6 sm:p-8 bg-[#111111] text-white">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
-                <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-[#FF6801] block">
-                  Bespoke Commission Configurator
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-bold font-jellee tracking-tight">
+                <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold font-jellee tracking-tight">
                   Create Your MyMini
                 </h2>
               </div>
@@ -142,13 +171,14 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
             </div>
 
             {/* Stepper Dots & Labels */}
-            <div className="grid grid-cols-5 gap-2 pt-2 border-t border-white/15">
+            <div className="grid grid-cols-6 gap-2 pt-2 border-t border-white/15">
             {[
               { num: 1, label: 'Subject' },
               { num: 2, label: 'Photos' },
               { num: 3, label: 'Scale' },
               { num: 4, label: 'Finish' },
               { num: 5, label: 'Review' },
+              { num: 6, label: 'Details' },
             ].map((step) => {
               const isDone = currentStep > step.num;
               const isCurrent = currentStep === step.num;
@@ -444,7 +474,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                             {sizeOpt.name}
                           </span>
                           <span className="font-brand font-bold text-lg text-[#FF6801]">
-                            ${sizeOpt.basePrice}
+                            {sizeOpt.id === 'collector' ? 'Custom' : `$${sizeOpt.basePrice}`}
                           </span>
                         </div>
 
@@ -736,7 +766,7 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
                       onClick={handleFinishConfig}
                       className="w-full py-3.5 rounded-full bg-[#FF6801] hover:bg-[#e05b00] text-white font-brand font-bold text-sm tracking-wide transition-all shadow-lg orange-glow flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span>Create My Mini</span>
+                      <span>Make Your Mini</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
 
@@ -762,9 +792,271 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
             </div>
           )}
 
+          {/* STEP 6: Customer Details & Submit */}
+          {currentStep === 6 && (
+            <div className="space-y-6 animate-in fade-in duration-300">
+              {submittedOrderNumber ? (
+                <div className="text-center py-8 space-y-4">
+                  <div className="w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-8 h-8" />
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-bold font-jellee text-[#1A1A1A]">
+                    Order Request Received!
+                  </h3>
+                  <p className="text-sm text-neutral-600 max-w-md mx-auto">
+                    Your order number is <span className="font-mono font-bold text-[#111111]">#{submittedOrderNumber}</span>. We’ve sent a confirmation email to <span className="font-medium text-[#111111]">{customerDetails.email}</span> and will follow up with your 3D proof & payment link.
+                  </p>
+                </div>
+              ) : (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setIsSubmittingOrder(true);
+                    setOrderError('');
+                    const orderNum = `MM-${Math.floor(10000 + Math.random() * 90000)}`;
+                    try {
+                      const res = await fetch('/api/orders', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          orderNumber: orderNum,
+                          customerName: `${customerDetails.firstName} ${customerDetails.lastName}`.trim(),
+                          email: customerDetails.email,
+                          itemTitle: `Custom ${category} Miniature`,
+                          size: currentSizeObj.name,
+                          material: currentFinishObj.name,
+                          total: (() => {
+                            const finalWithBumps =
+                              totalPrice +
+                              (bumpDuplicate ? 49 : 0) +
+                              (bumpGiftBox ? 15 : 0) +
+                              (bumpPriority ? 35 : 0);
+                            return appliedPromo === 'LAUNCH50'
+                              ? Math.round(finalWithBumps * 0.5)
+                              : finalWithBumps;
+                          })(),
+                        }),
+                      });
+                      if (!res.ok) throw new Error('Could not submit order. Please try again.');
+                      setSubmittedOrderNumber(orderNum);
+                    } catch (err) {
+                      setOrderError(err instanceof Error ? err.message : 'Something went wrong.');
+                    } finally {
+                      setIsSubmittingOrder(false);
+                    }
+                  }}
+                  className="space-y-5"
+                >
+                  <div>
+                    <span className="text-[11px] uppercase tracking-wider font-bold text-[#FF6801]">Step 06</span>
+                    <h3 className="text-2xl font-bold font-jellee text-[#1A1A1A]">Your Details & Shipping</h3>
+                    <p className="text-xs sm:text-sm text-neutral-600 mt-1">
+                      No payment is charged now. We’ll review your photos, prepare your 3D proof, and email you a payment link.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      required
+                      value={customerDetails.firstName}
+                      onChange={(e) => setCustomerDetails({ ...customerDetails, firstName: e.target.value })}
+                      placeholder="First Name"
+                      className="px-3.5 py-2.5 rounded-xl border border-neutral-300 text-xs bg-white focus:outline-none focus:border-[#FF6801]"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={customerDetails.lastName}
+                      onChange={(e) => setCustomerDetails({ ...customerDetails, lastName: e.target.value })}
+                      placeholder="Last Name"
+                      className="px-3.5 py-2.5 rounded-xl border border-neutral-300 text-xs bg-white focus:outline-none focus:border-[#FF6801]"
+                    />
+                    <input
+                      type="email"
+                      required
+                      value={customerDetails.email}
+                      onChange={(e) => setCustomerDetails({ ...customerDetails, email: e.target.value })}
+                      placeholder="Email (for 3D Proof & Payment Link)"
+                      className="px-3.5 py-2.5 rounded-xl border border-neutral-300 text-xs bg-white focus:outline-none focus:border-[#FF6801]"
+                    />
+                    <input
+                      type="tel"
+                      required
+                      value={customerDetails.phone}
+                      onChange={(e) => setCustomerDetails({ ...customerDetails, phone: e.target.value })}
+                      placeholder="Phone Number"
+                      className="px-3.5 py-2.5 rounded-xl border border-neutral-300 text-xs bg-white focus:outline-none focus:border-[#FF6801]"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={customerDetails.address}
+                      onChange={(e) => setCustomerDetails({ ...customerDetails, address: e.target.value })}
+                      placeholder="Street Address"
+                      className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-neutral-300 text-xs bg-white focus:outline-none focus:border-[#FF6801]"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={customerDetails.city}
+                      onChange={(e) => setCustomerDetails({ ...customerDetails, city: e.target.value })}
+                      placeholder="City"
+                      className="px-3.5 py-2.5 rounded-xl border border-neutral-300 text-xs bg-white focus:outline-none focus:border-[#FF6801]"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={customerDetails.country}
+                      onChange={(e) => setCustomerDetails({ ...customerDetails, country: e.target.value })}
+                      placeholder="Country"
+                      className="px-3.5 py-2.5 rounded-xl border border-neutral-300 text-xs bg-white focus:outline-none focus:border-[#FF6801]"
+                    />
+                  </div>
+
+                  {/* Gift Mode & Early Lead Save */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className="flex items-start gap-2.5 p-3.5 rounded-2xl border border-neutral-200 bg-neutral-50 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isGiftOrder}
+                        onChange={(e) => setIsGiftOrder(e.target.checked)}
+                        className="mt-0.5 accent-[#FF6801]"
+                      />
+                      <span className="text-xs text-neutral-700">
+                        <strong className="text-[#111111] block">Buying as a Gift?</strong>
+                        Recipient can upload photos later (skips 3-photo requirement).
+                      </span>
+                    </label>
+
+                    <div className="p-3.5 rounded-2xl border border-neutral-200 bg-neutral-50 space-y-1.5">
+                      <span className="text-[11px] font-bold text-[#111111] block">Save Build & Get Quote Link</span>
+                      <div className="flex gap-1.5">
+                        <input
+                          type="email"
+                          value={leadEmail}
+                          onChange={(e) => setLeadEmail(e.target.value)}
+                          placeholder="you@example.com"
+                          className="flex-1 px-2.5 py-1.5 rounded-lg border border-neutral-300 text-xs bg-white focus:outline-none focus:border-[#FF6801]"
+                        />
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!leadEmail.trim()) return;
+                            await fetch('/api/contact', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                name: 'Saved Build Lead',
+                                email: leadEmail.trim(),
+                                projectType: `Saved ${category} Build`,
+                                estimatedBudget: `$${totalPrice}`,
+                                description: `Saved build: ${currentSizeObj.name}, ${currentFinishObj.name}`,
+                              }),
+                            }).catch(() => {});
+                            setLeadSaved(true);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-[#111111] text-white text-[11px] font-bold cursor-pointer"
+                        >
+                          {leadSaved ? 'Saved' : 'Save'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 1-Click Order Bumps */}
+                  <div className="bg-white p-3.5 rounded-2xl border border-neutral-200 space-y-2">
+                    <span className="text-[11px] uppercase tracking-wider font-bold text-[#FF6801] block">
+                      Popular Add-Ons
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                      <label className="flex items-center gap-2 p-2 rounded-xl border border-neutral-200 cursor-pointer hover:border-[#FF6801]/50">
+                        <input type="checkbox" checked={bumpDuplicate} onChange={(e) => setBumpDuplicate(e.target.checked)} className="accent-[#FF6801]" />
+                        <span>Extra Copy <strong>+$49</strong></span>
+                      </label>
+                      <label className="flex items-center gap-2 p-2 rounded-xl border border-neutral-200 cursor-pointer hover:border-[#FF6801]/50">
+                        <input type="checkbox" checked={bumpGiftBox} onChange={(e) => setBumpGiftBox(e.target.checked)} className="accent-[#FF6801]" />
+                        <span>Gift Box <strong>+$15</strong></span>
+                      </label>
+                      <label className="flex items-center gap-2 p-2 rounded-xl border border-neutral-200 cursor-pointer hover:border-[#FF6801]/50">
+                        <input type="checkbox" checked={bumpPriority} onChange={(e) => setBumpPriority(e.target.checked)} className="accent-[#FF6801]" />
+                        <span>7-Day Rush <strong>+$35</strong></span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Promo Code */}
+                  <div className="bg-neutral-50 p-3.5 rounded-2xl border border-neutral-200 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={promoInput}
+                        onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                        placeholder="Promo code (e.g. LAUNCH50)"
+                        className="flex-1 px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white font-mono uppercase focus:outline-none focus:border-[#FF6801]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (promoInput.trim().toUpperCase() === 'LAUNCH50') {
+                            setAppliedPromo('LAUNCH50');
+                            localStorage.setItem('mymini_promo_code', 'LAUNCH50');
+                            setPromoError('');
+                          } else {
+                            setAppliedPromo('');
+                            setPromoError('Invalid promo code');
+                          }
+                        }}
+                        className="px-4 py-2 rounded-xl bg-[#111111] hover:bg-black text-white text-xs font-bold cursor-pointer"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                    {appliedPromo === 'LAUNCH50' && (
+                      <p className="text-xs text-emerald-700 font-medium">
+                        LAUNCH50 applied — 50% pre-launch discount (-${totalPrice - Math.round(totalPrice * 0.5)} USD)!
+                      </p>
+                    )}
+                    {promoError && <p className="text-xs text-red-600">{promoError}</p>}
+                  </div>
+
+                  {uploadedPhotos.length < 3 && !isGiftOrder && (
+                    <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-3">
+                      <span>Please upload at least <strong>3 reference photos</strong> in Step 2 before submitting your order ({uploadedPhotos.length}/3 uploaded).</span>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentStep(2)}
+                        className="px-3 py-1.5 rounded-full bg-amber-900 text-white font-bold text-[11px] shrink-0 cursor-pointer hover:bg-black transition-colors"
+                      >
+                        Add Photos
+                      </button>
+                    </div>
+                  )}
+
+                  {orderError && (
+                    <p role="alert" className="text-xs text-red-600 font-medium">{orderError}</p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isSubmittingOrder || (uploadedPhotos.length < 3 && !isGiftOrder)}
+                    className="w-full py-4 rounded-full bg-[#FF6801] hover:bg-[#e05b00] text-white font-jellee font-bold text-sm sm:text-base shadow-lg orange-glow flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <span>
+                      {isSubmittingOrder
+                        ? 'Submitting Order...'
+                        : `Submit Order Request • $${appliedPromo === 'LAUNCH50' ? Math.round(totalPrice * 0.5) : totalPrice} USD`}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+
           {/* Bottom Navigation Buttons */}
           <div className="mt-8 pt-6 border-t border-[#E9E8E4] flex items-center justify-between">
-            {currentStep > 1 ? (
+            {currentStep > 1 && !submittedOrderNumber ? (
               <button
                 type="button"
                 onClick={() => setCurrentStep((prev) => Math.max(1, prev - 1))}
@@ -777,25 +1069,16 @@ export const Configurator: React.FC<ConfiguratorProps> = ({
               <div />
             )}
 
-            {currentStep < 5 ? (
+            {currentStep < 6 ? (
               <button
                 type="button"
-                onClick={() => setCurrentStep((prev) => Math.min(5, prev + 1))}
+                onClick={() => setCurrentStep((prev) => Math.min(6, prev + 1))}
                 className="px-6 py-2.5 rounded-full bg-[#1A1A1A] hover:bg-[#FF6801] text-white font-jellee font-bold text-xs flex items-center gap-2 transition-all shadow-md cursor-pointer hover:scale-105 active:scale-98"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleFinishConfig}
-                className="px-8 py-3.5 rounded-full bg-[#FF6801] hover:bg-[#e05b00] text-white font-jellee font-bold text-sm flex items-center gap-2 transition-all shadow-lg orange-glow cursor-pointer hover:scale-105 active:scale-98"
-              >
-                <span>Confirm & Proceed</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            )}
+            ) : null}
           </div>
         </div>
       </div>

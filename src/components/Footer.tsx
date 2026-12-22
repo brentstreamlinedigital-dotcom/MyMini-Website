@@ -1,5 +1,6 @@
 import React from 'react';
 import { Logo } from './Logo';
+import { MaskedTextReveal, RollingText } from './typography/MotionPrimitives';
 import { Sparkles, ShieldCheck, Truck, Clock, ArrowUpRight, Mail } from 'lucide-react';
 
 interface FooterProps {
@@ -8,7 +9,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
-    <footer className="select-none">
+    <footer className="">
       {/* Professional Polish 4-step process bar from theme */}
       <div className="border-t border-[#E9E8E4] bg-white py-10 px-6 sm:px-12">
         <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
@@ -110,7 +111,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <Logo size="lg" variant="orange" />
             </div>
             <p className="text-sm text-neutral-400 font-body max-w-sm leading-relaxed">
-              We take photographs of almost anything meaningful to you, digitally recreate it as a high-fidelity 3D model, manufacture it as a physical miniature, and finish it to museum standards.
+              Send us a few photos of the moments, pets, cars, or places you love most—and we’ll hand-craft them into a keepsake miniature you can hold onto forever.
             </p>
             <div className="font-brand font-bold text-lg text-[#FF6801] tracking-wide">
               YOUR WORLD. MINIATURIZED.
@@ -176,10 +177,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   </button>
                 </li>
                 <li>
-                  <span className="text-neutral-500">concierge@myminis.com</span>
-                </li>
-                <li>
-                  <span className="text-neutral-500">+1 (800) 849-MINI</span>
+                  <a href="mailto:support@myminico.com" className="text-neutral-400 hover:text-[#FF6801] transition-colors">
+                    support@myminico.com
+                  </a>
                 </li>
               </ul>
             </div>
@@ -188,7 +188,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Studio Journal / VIP Newsletter */}
           <div className="lg:col-span-3 space-y-4">
             <h5 className="font-brand font-bold text-white uppercase tracking-wider">
-              The Miniature Journal
+              <MaskedTextReveal>The Miniature Journal</MaskedTextReveal>
             </h5>
             <p className="text-xs text-neutral-400 font-body">
               Behind-the-scenes master artisan time-lapses, new scale releases, and private commission drops.
@@ -201,9 +201,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               />
               <button
                 type="button"
-                className="px-4 py-2 rounded-full bg-[#FF6801] hover:bg-[#e05b00] text-white font-brand font-bold text-xs transition-colors cursor-pointer"
+                className="group px-4 py-2 rounded-full bg-[#FF6801] hover:bg-[#e05b00] text-white font-brand font-bold text-xs transition-colors cursor-pointer"
               >
-                Join
+                <RollingText primary="Join" secondary="Join" />
               </button>
             </div>
           </div>
@@ -212,13 +212,26 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* Bottom Copyright & Brand Statement */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500 gap-4">
           <div>
-            © {new Date().getFullYear()} MYMINI Inc. All rights reserved. Playful Luxury & Custom Fine Scale Manufactory.
+            © {new Date().getFullYear()} MYMINI Inc. All rights reserved. Handcrafted Custom Miniatures.
           </div>
           <div className="flex items-center gap-6">
             <span className="hover:text-neutral-400 cursor-pointer">Photo Privacy Policy</span>
             <span className="hover:text-neutral-400 cursor-pointer">Terms of Commission</span>
             <span className="hover:text-neutral-400 cursor-pointer">Authentication Security</span>
           </div>
+        </div>
+
+        {/* Powered By */}
+        <div className="pt-6 mt-6 border-t border-white/10 text-center text-xs text-neutral-500">
+          Powered by{' '}
+          <a
+            href="https://www.streamlinedigitalsolutions.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-neutral-300 hover:text-[#FF6801] transition-colors font-medium"
+          >
+            Streamline Digital Solutions
+          </a>
         </div>
       </div>
       </div>

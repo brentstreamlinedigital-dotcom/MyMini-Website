@@ -25,7 +25,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const shippingCost = 0; // Complimentary insured courier worldwide
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden select-none">
+    <div className="fixed inset-0 z-50 overflow-hidden">
       {/* Backdrop */}
       <div
         onClick={onClose}

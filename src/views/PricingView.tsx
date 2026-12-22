@@ -9,12 +9,12 @@ interface PricingViewProps {
 
 export const PricingView: React.FC<PricingViewProps> = ({ onSelectSize }) => {
   return (
-    <div className="pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto select-none">
+    <div className="pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="max-w-3xl mb-16 space-y-3">
+      <div className="pt-4 sm:pt-8 max-w-3xl mb-12 sm:mb-16 space-y-3">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#E9E8E4] bg-white text-[#1A1A1A] shadow-xs">
           <span className="w-2 h-2 rounded-full bg-[#FF6801]"></span>
-          <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">Transparent Bespoke Investment</span>
+          <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">Simple, Honest Pricing</span>
         </div>
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-jellee tracking-tight text-[#1A1A1A]">
           Scales, finishes & pricing.
@@ -50,10 +50,13 @@ export const PricingView: React.FC<PricingViewProps> = ({ onSelectSize }) => {
 
               <div className="mb-4">
                 <span className="font-jellee font-bold text-3xl text-[#FF6801]">
-                  ${size.basePrice}
+                  {size.id === 'collector' ? 'Custom' : `$${size.basePrice}`}
                 </span>
                 <span className="text-xs text-[#1A1A1A] opacity-50 block mt-0.5 font-medium">
-                  Base 3D sculpt & resin print
+                  {size.id === 'mini' && 'About the size of a smartphone'}
+                  {size.id === 'classic' && 'About the size of a coffee mug'}
+                  {size.id === 'large' && 'About the size of a hardcover book'}
+                  {size.id === 'collector' && 'Quote based on subject & dimensions'}
                 </span>
               </div>
 

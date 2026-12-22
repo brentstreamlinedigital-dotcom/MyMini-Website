@@ -28,7 +28,7 @@ export const Logo: React.FC<LogoProps> = ({
   const textColor = variant === 'white' ? '#FF6801' : '#FFFFFF';
 
   return (
-    <div className={`inline-flex flex-col items-start select-none group ${className}`}>
+    <div className={`inline-flex flex-col items-start group ${className}`}>
       <svg
         width={width}
         height={height}

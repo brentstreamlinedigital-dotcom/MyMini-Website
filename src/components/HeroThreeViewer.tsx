@@ -489,7 +489,7 @@ export const HeroThreeViewer: React.FC<HeroThreeViewerProps> = ({
   };
 
   return (
-    <div className={`relative w-full h-full min-h-[460px] md:min-h-[580px] select-none ${className}`}>
+    <div className={`relative w-full h-full min-h-[460px] md:min-h-[580px] ${className}`}>
       {/* 3D WebGL Canvas Container */}
       <div 
         ref={containerRef} 

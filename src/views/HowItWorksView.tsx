@@ -58,12 +58,12 @@ export const HowItWorksView: React.FC<HowItWorksViewProps> = ({ onNavigateToCrea
   ];
 
   return (
-    <div className="pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto select-none">
+    <div className="pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="max-w-3xl mb-16 space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6801]/10 text-[#FF6801] text-xs font-bold uppercase tracking-wider font-brand">
-          <Box className="w-3.5 h-3.5" />
-          The Science of Miniaturization
+      <div className="pt-4 sm:pt-8 max-w-3xl mb-12 sm:mb-16 space-y-4">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#E9E8E4] bg-white text-[#1A1A1A] shadow-xs">
+          <span className="w-2 h-2 rounded-full bg-[#FF6801]"></span>
+          <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">How We Craft Your Mini</span>
         </div>
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-brand tracking-tight text-[#111111]">
           Where cutting-edge technology meets hand craftsmanship.

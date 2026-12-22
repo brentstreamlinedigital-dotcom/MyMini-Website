@@ -23,18 +23,18 @@ interface OrderTrackerProps {
 }
 
 export const OrderTracker: React.FC<OrderTrackerProps> = ({
-  initialOrderNumber = 'MM-84920',
+  initialOrderNumber = '',
   onClose,
   className = '',
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>(initialOrderNumber);
-  const [activeOrder, setActiveOrder] = useState<OrderRecord>(SAMPLE_ORDERS[0]);
+  const [activeOrder, setActiveOrder] = useState<OrderRecord | null>(null);
   const [searchError, setSearchError] = useState<string>('');
   const [isSearching, setIsSearching] = useState<boolean>(false);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = searchQuery.trim();
+    const trimmed = searchQuery.trim().replace(/^#+/, '');
     if (!trimmed) {
       setSearchError('Please enter an order number (e.g. MM-84920) or email address.');
       return;
@@ -94,9 +94,9 @@ export const OrderTracker: React.FC<OrderTrackerProps> = ({
       {/* Header & Search Bar */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-neutral-200/80 mb-8">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6801]/10 text-[#FF6801] text-xs font-bold uppercase tracking-wider mb-2 font-brand">
-            <Clock className="w-3.5 h-3.5" />
-            Live Production Transparency
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#E9E8E4] bg-white text-[#1A1A1A] mb-2 shadow-xs">
+            <span className="w-2 h-2 rounded-full bg-[#FF6801]"></span>
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">Live Order Tracking</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-bold font-brand text-[#111111]">
             Track Your Miniature Journey
@@ -133,25 +133,10 @@ export const OrderTracker: React.FC<OrderTrackerProps> = ({
           </p>
         )}
 
-        {/* Quick Sample Links */}
-        <div className="mt-4 flex items-center gap-2 text-xs text-neutral-500">
-          <span>Try live sample orders:</span>
-          {SAMPLE_ORDERS.map((ord) => (
-            <button
-              key={ord.orderNumber}
-              type="button"
-              onClick={() => {
-                setSearchQuery(ord.orderNumber);
-                setActiveOrder(ord);
-                setSearchError('');
-              }}
-              className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-mono text-[11px] font-bold"
-            >
-              {ord.orderNumber}
-            </button>
-          ))}
-        </div>
       </div>
+
+      {activeOrder && (
+        <>
 
       {/* Active Order Overview Card */}
       <div className="bg-[#111111] text-white rounded-3xl p-6 sm:p-8 shadow-2xl mb-8">
@@ -288,6 +273,8 @@ export const OrderTracker: React.FC<OrderTrackerProps> = ({
           })}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

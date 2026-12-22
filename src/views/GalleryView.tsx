@@ -3,6 +3,7 @@ import { Sparkles, Camera, ArrowUpRight, ArrowLeftRight, Eye, Filter } from 'luc
 import { GALLERY_ITEMS } from '../data/mockData';
 import { GalleryItem, CategoryType } from '../types';
 import { GalleryDetailModal } from './GalleryDetailModal';
+import { PortfolioCoverflow } from '../components/PortfolioCoverflow';
 
 interface GalleryViewProps {
   onConfigureCategory: (category: CategoryType) => void;
@@ -28,19 +29,24 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ onConfigureCategory })
     : GALLERY_ITEMS.filter((item) => item.category === selectedCategory);
 
   return (
-    <div className="pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto select-none">
+    <div className="pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Editorial Header */}
-      <div className="max-w-3xl mb-12 space-y-3">
+      <div className="pt-4 sm:pt-8 max-w-3xl mb-10 sm:mb-12 space-y-3">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#E9E8E4] bg-white text-[#1A1A1A] shadow-xs">
           <span className="w-2 h-2 rounded-full bg-[#FF6801]"></span>
-          <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">The "Made Mini" Archive</span>
+          <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">Handcrafted Keepsakes</span>
         </div>
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-jellee tracking-tight text-[#1A1A1A]">
           Real objects. Recreated in miniature.
         </h1>
         <p className="text-base sm:text-lg text-[#1A1A1A] opacity-70 font-body">
-          Explore commissions created for collectors, architects, automotive enthusiasts, and pet lovers across 42 countries.
+          Explore commissions created for collectors, architects, automotive enthusiasts, and pet lovers across 42 countries. <span className="text-xs font-medium opacity-75">(Items shown below are studio demo mockups.)</span>
         </p>
+      </div>
+
+      {/* 3D Interactive Portfolio Coverflow */}
+      <div className="mb-14">
+        <PortfolioCoverflow items={GALLERY_ITEMS} onSelect={setActiveModalItem} />
       </div>
 
       {/* Category Filter Pills */}

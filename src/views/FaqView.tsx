@@ -24,12 +24,12 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateToContact, onNavigat
     : FAQS.filter((f) => f.category === activeCategory);
 
   return (
-    <div className="pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto select-none">
+    <div className="pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
       {/* Header */}
-      <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6801]/10 text-[#FF6801] text-xs font-bold uppercase tracking-wider font-brand">
-          <HelpCircle className="w-3.5 h-3.5" />
-          Clear & Transparent Answers
+      <div className="pt-4 sm:pt-8 text-center max-w-2xl mx-auto mb-10 sm:mb-12 space-y-3">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#E9E8E4] bg-white text-[#1A1A1A] shadow-xs">
+          <span className="w-2 h-2 rounded-full bg-[#FF6801]"></span>
+          <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold opacity-60">Questions & Answers</span>
         </div>
         <h1 className="text-4xl sm:text-5xl font-bold font-brand tracking-tight text-[#111111]">
           Frequently Asked Questions
